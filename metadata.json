@@ -1,0 +1,6 @@
+{
+  "name": "টুপির হিসাব",
+  "description": "কর্মী ও প্রোডাক্ট কোড ভিত্তিক টুপির স্টক, দৈনিক এন্ট্রি, টাকা লেনদেন ও হিস্ট্রি হিসাব অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

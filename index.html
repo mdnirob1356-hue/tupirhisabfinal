@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>টুপির হিসাব — কর্মী ও প্রোডাক্ট কোড হিসাব</title>
+    <meta
+      name="description"
+      content="কর্মী ও প্রোডাক্ট কোড ভিত্তিক টুপির স্টক, দৈনিক এন্ট্রি, টাকা লেনদেন ও হিস্ট্রি হিসাব অ্যাপ।"
+    />
+    <meta property="og:title" content="টুপির হিসাব — কর্মী ও প্রোডাক্ট কোড হিসাব" />
+    <meta
+      property="og:description"
+      content="কর্মী ও প্রোডাক্ট কোড ভিত্তিক টুপির স্টক, দৈনিক এন্ট্রি, টাকা লেনদেন ও হিস্ট্রি হিসাব অ্যাপ।"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1D68F6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="টুপির হিসাব" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('tupir-hisab-theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#0B1120');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light-surface text-light-on-surface antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

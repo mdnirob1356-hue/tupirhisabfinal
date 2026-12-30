@@ -1,0 +1,293 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Primitive Helpers ───────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() >= 1 && code.size() <= 32 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
+    function isValidImageKey(key) {
+      return key is string && key.size() >= 1 && key.size() <= 40 && key.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateISO(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidPhotoUrl(url) {
+      return url is string && url.size() <= 500 && (url.size() == 0 || url.matches('^https://.*'));
+    }
+
+    // ─── Entity Validation Blueprints ────────────────────────────────────────
+    function isValidStaff(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'initials', 'photoUrl', 'address',
+          'lat', 'lng', 'pinX', 'pinY', 'pinned', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'initials', 'photoUrl', 'address',
+          'lat', 'lng', 'pinX', 'pinY', 'pinned', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 8
+        && isValidPhotoUrl(data.photoUrl)
+        && data.address is string && data.address.size() <= 200
+        && data.lat is string && data.lat.size() <= 20
+        && data.lng is string && data.lng.size() <= 20
+        && data.pinX is number && data.pinX >= 0 && data.pinX <= 100
+        && data.pinY is number && data.pinY >= 0 && data.pinY <= 100
+        && data.pinned is bool
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductCode(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'code', 'name', 'imageKey', 'defaultPrice', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'code', 'name', 'imageKey', 'defaultPrice', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidCode(data.code)
+        && data.name is string && data.name.size() <= 80
+        && isValidImageKey(data.imageKey)
+        && data.defaultPrice is number && data.defaultPrice >= 0 && data.defaultPrice <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'groupId', 'type', 'staffId', 'staffName', 'staffInitials',
+          'code', 'imageKey', 'qty', 'price', 'dateISO', 'timeLabel', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'groupId', 'type', 'staffId', 'staffName', 'staffInitials',
+          'code', 'imageKey', 'qty', 'price', 'dateISO', 'timeLabel', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.groupId)
+        && data.type in ['নেয়া', 'জমা', 'বেচা', 'কিনা']
+        && isValidId(data.staffId)
+        && data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 80
+        && data.staffInitials is string && data.staffInitials.size() >= 1 && data.staffInitials.size() <= 8
+        && isValidCode(data.code)
+        && isValidImageKey(data.imageKey)
+        && data.qty is number && data.qty >= 1 && data.qty <= 99999
+        && data.price is number && data.price >= 0 && data.price <= 10000000
+        && isValidDateISO(data.dateISO)
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 24
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPayment(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'staffId', 'staffName', 'staffInitials', 'type',
+          'amount', 'note', 'dateISO', 'timeLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'staffId', 'staffName', 'staffInitials', 'type',
+          'amount', 'note', 'dateISO', 'timeLabel', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && isValidId(data.staffId)
+        && data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 80
+        && data.staffInitials is string && data.staffInitials.size() >= 1 && data.staffInitials.size() <= 8
+        && data.type in ['নগদ দেয়া', 'অগ্রিম দেয়া', 'বিকাশ']
+        && data.amount is number && data.amount >= 1 && data.amount <= 10000000
+        && data.note is string && data.note.size() <= 240
+        && isValidDateISO(data.dateISO)
+        && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 24
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceMeta(data, userId) {
+      return data.keys().hasAll(['ownerId', 'seeded', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'seeded', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.seeded is bool
+        && data.createdAt is timestamp;
+    }
+
+    // ─── Private User-Scoped Collections ─────────────────────────────────────
+    match /users/{userId} {
+      allow read, write: if false;
+
+      // Staff Directory (Contains PII: address, lat, lng)
+      match /staff/{staffId} {
+        allow get: if isValidId(userId) && isValidId(staffId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(staffId)
+          && isVerifiedOwner(userId)
+          && isValidStaff(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(staffId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidStaff(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'initials', 'photoUrl', 'address', 'active', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['address', 'lat', 'lng', 'pinX', 'pinY', 'pinned', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(staffId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Product Code Catalog
+      match /productCodes/{codeId} {
+        allow get: if isValidId(userId) && isValidId(codeId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(codeId)
+          && isVerifiedOwner(userId)
+          && isValidProductCode(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(codeId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidProductCode(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().code == existing().code
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'imageKey', 'defaultPrice', 'updatedAt']);
+
+        allow delete: if isValidId(userId)
+          && isValidId(codeId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Stock Movements & Standalone Sell/Buy Transactions (Immutable log: create/delete only)
+      match /transactions/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(txId)
+          && isVerifiedOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && (
+            (incoming().type == 'বেচা' && incoming().staffId == 'custom_sell' && incoming().code == 'GENERAL')
+            || (incoming().type == 'কিনা' && incoming().staffId == 'custom_buy' && incoming().code == 'GENERAL')
+            || (
+              incoming().type in ['নেয়া', 'জমা']
+              && existsAfter(/databases/$(database)/documents/users/$(userId)/staff/$(incoming().staffId))
+            )
+          );
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId)
+          && isValidId(txId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Payment Ledger Entries (dateISO & timeLabel immutable after creation)
+      match /payments/{paymentId} {
+        allow get: if isValidId(userId) && isValidId(paymentId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(paymentId)
+          && isVerifiedOwner(userId)
+          && isValidPayment(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/staff/$(incoming().staffId));
+
+        allow update: if isValidId(userId)
+          && isValidId(paymentId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidPayment(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().staffId == existing().staffId
+          && incoming().staffName == existing().staffName
+          && incoming().staffInitials == existing().staffInitials
+          && incoming().dateISO == existing().dateISO
+          && incoming().timeLabel == existing().timeLabel
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'note', 'updatedAt']);
+
+        allow delete: if isValidId(userId)
+          && isValidId(paymentId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Workspace Metadata (one-time seed sentinel)
+      match /meta/{metaId} {
+        allow get: if isValidId(userId) && isValidId(metaId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(metaId)
+          && isVerifiedOwner(userId)
+          && isValidWorkspaceMeta(incoming(), userId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

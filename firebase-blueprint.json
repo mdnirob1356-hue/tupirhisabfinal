@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "A worker or staff member managed by a business owner, holding cap stock and receiving payments.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the staff member."
+        },
+        "initials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Short initials for avatar display."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional HTTPS avatar image URL."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Staff member physical address (PII, owner-only read)."
+        },
+        "lat": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Map pin latitude string."
+        },
+        "lng": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Map pin longitude string."
+        },
+        "pinX": {
+          "type": "number",
+          "description": "Map pin horizontal percentage (0-100)."
+        },
+        "pinY": {
+          "type": "number",
+          "description": "Map pin vertical percentage (0-100)."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether a map pin location has been set."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the staff member is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "name", "initials", "photoUrl", "address", "lat", "lng", "pinX", "pinY", "pinned", "active", "createdAt", "updatedAt"]
+    },
+    "ProductCodeItem": {
+      "title": "ProductCodeItem",
+      "description": "A cataloged cap product code with default unit price and preset thumbnail key.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Uppercase product code identifier."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional product description."
+        },
+        "imageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Preset image identifier key."
+        },
+        "defaultPrice": {
+          "type": "number",
+          "description": "Default unit price in BDT."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "code", "name", "imageKey", "defaultPrice", "createdAt", "updatedAt"]
+    },
+    "StockTransaction": {
+      "title": "StockTransaction",
+      "description": "A stock movement (নেয়া, জমা) or standalone sale/purchase (বেচা, কিনা) entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Grouping key for transaction history cards."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["নেয়া", "জমা", "বেচা", "কিনা"],
+          "description": "Transaction type."
+        },
+        "staffId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Staff document ID, or 'custom_sell'/'custom_buy' for standalone entries."
+        },
+        "staffName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Staff or custom buyer/seller display name."
+        },
+        "staffInitials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Short initials for avatar."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Product code, or 'GENERAL' for standalone বেচা/কিনা entries."
+        },
+        "imageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Preset image identifier key."
+        },
+        "qty": {
+          "type": "number",
+          "description": "Quantity of caps."
+        },
+        "price": {
+          "type": "number",
+          "description": "Total entry price in BDT (qty * unitPrice)."
+        },
+        "dateISO": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date YYYY-MM-DD."
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Formatted Bangla time string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "groupId", "type", "staffId", "staffName", "staffInitials", "code", "imageKey", "qty", "price", "dateISO", "timeLabel", "createdAt"]
+    },
+    "PaymentEntry": {
+      "title": "PaymentEntry",
+      "description": "A payment record issued to a staff member with immutable date and time.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "staffId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced staff document ID."
+        },
+        "staffName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Snapshot of staff display name."
+        },
+        "staffInitials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Short initials for avatar."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["নগদ দেয়া", "অগ্রিম দেয়া", "বিকাশ"],
+          "description": "Payment method/category."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Payment amount in BDT."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional note."
+        },
+        "dateISO": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Immutable ISO date YYYY-MM-DD."
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "Immutable formatted Bangla time string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["ownerId", "staffId", "staffName", "staffInitials", "type", "amount", "note", "dateISO", "timeLabel", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "Tracks one-time demo seed status for the user's private workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the workspace owner."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether demo data was loaded once."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["ownerId", "seeded", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Private staff directory owned by userId (contains address PII)."
+    },
+    "/users/{userId}/productCodes/{codeId}": {
+      "schema": { "$ref": "#/entities/ProductCodeItem" },
+      "description": "Private product code catalog owned by userId."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/StockTransaction" },
+      "description": "Private stock and standalone sell/buy transactions owned by userId."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentEntry" },
+      "description": "Private payment ledger entries owned by userId with immutable dateISO/timeLabel."
+    },
+    "/users/{userId}/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMeta" },
+      "description": "Private workspace metadata document (e.g. meta/workspace)."
+    }
+  }
+}
