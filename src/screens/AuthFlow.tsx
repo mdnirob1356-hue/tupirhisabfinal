@@ -400,8 +400,6 @@ export function AuthFlow() {
             </button>
           </form>
 
-          {!isNative && (
-            <>
               {/* Divider */}
               <div className="w-full flex items-center gap-3 px-2">
                 <span className="auth-divider-line flex-1 h-px" />
@@ -422,8 +420,6 @@ export function AuthFlow() {
                 <GoogleIcon />
                 <span>Google দিয়ে লগইন</span>
               </button>
-            </>
-          )}
 
           <button
             type="button"

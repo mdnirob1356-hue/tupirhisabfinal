@@ -12,6 +12,7 @@ import { Settings } from './screens/Settings';
 import { StaffDirectory } from './screens/StaffDirectory';
 import { StaffManagement } from './screens/StaffManagement';
 import { StockSummary } from './screens/StockSummary';
+import { NotebookScreen } from './screens/NotebookScreen';
 
 function ActiveScreen() {
   const { route } = useStore();
@@ -33,6 +34,8 @@ function ActiveScreen() {
       return <Calculator />;
     case 'history':
       return <History />;
+    case 'notes':
+      return <NotebookScreen />;
     case 'settings':
       return <Settings />;
     case 'home':

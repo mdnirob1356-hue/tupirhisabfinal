@@ -423,10 +423,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
 
   const signInWithGoogle = useCallback(async () => {
-    if (isNativeCapacitor()) {
-      pushToast('Android অ্যাপে ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।', 'info');
-      return;
-    }
     setAuthLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
